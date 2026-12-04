@@ -1,0 +1,20 @@
+name: CI
+
+# Packs the templates, generates every template and option, builds each with warnings as errors and runs its tests.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  templates:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build and test every template
+        shell: pwsh
+        run: ./build.ps1

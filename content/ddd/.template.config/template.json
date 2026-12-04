@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Attritect",
+  "classifications": [
+    "Web",
+    "API",
+    "DDD",
+    "Attritect"
+  ],
+  "identity": "Attritect.Templates.Ddd",
+  "groupIdentity": "Attritect.Ddd",
+  "name": "Attritect DDD solution",
+  "shortName": "attritect-ddd",
+  "description": "Domain-driven design with Attritect: a pure domain model (factories, behavior methods, domain events) driven by the engine through domain adapters, EF Core, Arabic/English, tests and the AI kit.",
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "sourceName": "AttritectApp",
+  "preferNameDirectory": true,
+  "symbols": {
+    "db": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The database.",
+      "defaultValue": "sqlite",
+      "choices": [
+        {
+          "choice": "sqlite",
+          "description": "SQLite: a local file, no setup"
+        },
+        {
+          "choice": "sqlserver",
+          "description": "SQL Server (LocalDB in development)"
+        }
+      ]
+    },
+    "sqlserver": {
+      "type": "computed",
+      "value": "(db == \"sqlserver\")"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            "**/bin/**",
+            "**/obj/**",
+            "**/*.db",
+            "**/*.db-*",
+            "**/TestResults/**"
+          ]
+        }
+      ]
+    }
+  ]
+}

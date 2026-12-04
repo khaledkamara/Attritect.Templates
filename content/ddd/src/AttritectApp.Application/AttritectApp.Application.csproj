@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Application: page models, the adapters that drive the domain, and domain event handlers. Strict mode: the only
+    engine package is Attritect.Abstractions (no Core, no EF Core, no ASP.NET Core); the architecture tests check it.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\AttritectApp.Domain\AttritectApp.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Attritect.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+</Project>

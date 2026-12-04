@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Business tier: [CrudPage] page models, page events (the business rules) and translations. Uses the data tier
+    below it; knows nothing about the web tier. Add Attritect.Core only to override an engine step by inheritance.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\AttritectApp.Data\AttritectApp.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Attritect.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+</Project>

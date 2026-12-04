@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "AttritectApp.Web": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "api/crud/pages",
+      "applicationUrl": "http://localhost:5280",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AttritectApp.Web\AttritectApp.Web.csproj" />
+  </ItemGroup>
+
+</Project>

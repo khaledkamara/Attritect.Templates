@@ -1,0 +1,33 @@
+<Project>
+
+  <!-- Central package versions: change a version once here. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <AttritectVersion>0.1.0-preview.1</AttritectVersion>
+    <MicrosoftVersion>10.0.15</MicrosoftVersion> <!-- EF Core and the other Microsoft 10.0 packages -->
+  </PropertyGroup>
+
+  <ItemGroup Label="Attritect">
+    <PackageVersion Include="Attritect.Contracts" Version="$(AttritectVersion)" />
+    <PackageVersion Include="Attritect.Abstractions" Version="$(AttritectVersion)" />
+    <PackageVersion Include="Attritect.Core" Version="$(AttritectVersion)" />
+    <PackageVersion Include="Attritect.EntityFrameworkCore" Version="$(AttritectVersion)" />
+    <PackageVersion Include="Attritect.AspNetCore" Version="$(AttritectVersion)" />
+    <PackageVersion Include="Attritect.Permissions" Version="$(AttritectVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Runtime">
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="$(MicrosoftVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(MicrosoftVersion)" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(MicrosoftVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(MicrosoftVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(MicrosoftVersion)" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(MicrosoftVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Test">
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(MicrosoftVersion)" />
+  </ItemGroup>
+
+</Project>

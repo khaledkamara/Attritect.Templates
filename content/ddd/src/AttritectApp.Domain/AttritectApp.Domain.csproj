@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Domain: the model and its rules, in plain C#. It references nothing: no Attritect, no EF Core, no ASP.NET Core
+    (the architecture tests check it). The engine drives it through the adapters in the Application project.
+  -->
+
+</Project>

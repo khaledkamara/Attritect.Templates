@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Attritect",
+  "classifications": [ "Web", "API", "Attritect" ],
+  "identity": "Attritect.Templates.Minimal",
+  "groupIdentity": "Attritect.Minimal",
+  "name": "Attritect minimal app",
+  "shortName": "attritect-minimal",
+  "description": "One project, one [CrudPage] class over a SQLite table: a full CRUD API with search, sort, paging and validation. The quickest way to try Attritect.",
+  "tags": { "language": "C#", "type": "solution" },
+  "sourceName": "AttritectApp",
+  "preferNameDirectory": true,
+  "sources": [
+    {
+      "modifiers": [ { "exclude": [ "**/bin/**", "**/obj/**", "**/*.db", "**/*.db-*", "**/TestResults/**" ] } ]
+    }
+  ]
+}

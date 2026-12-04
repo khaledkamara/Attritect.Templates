@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Domain: entities only. References nothing but Attritect.Contracts (interfaces, no logic, no dependencies). -->
+  <ItemGroup>
+    <PackageReference Include="Attritect.Contracts" />
+  </ItemGroup>
+
+</Project>

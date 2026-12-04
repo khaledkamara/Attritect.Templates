@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Attritect",
+  "classifications": [ "Web", "API", "Clean Architecture", "Attritect" ],
+  "identity": "Attritect.Templates.CleanArchitecture",
+  "groupIdentity": "Attritect.CleanArchitecture",
+  "name": "Attritect Clean Architecture solution",
+  "shortName": "attritect-cleanarch",
+  "description": "Domain / Application / Infrastructure / Web with Attritect: CRUD pages from attributes, EF Core, migrations, Arabic/English, integration and architecture tests, and the AI kit.",
+  "tags": { "language": "C#", "type": "solution" },
+  "sourceName": "AttritectApp",
+  "preferNameDirectory": true,
+  "symbols": {
+    "db": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "The database.",
+      "defaultValue": "sqlite",
+      "choices": [
+        { "choice": "sqlite", "description": "SQLite: a local file, no setup" },
+        { "choice": "sqlserver", "description": "SQL Server (LocalDB in development)" }
+      ]
+    },
+    "sqlserver": { "type": "computed", "value": "(db == \"sqlserver\")" }
+  },
+  "sources": [
+    {
+      "modifiers": [ { "exclude": [ "**/bin/**", "**/obj/**", "**/*.db", "**/*.db-*", "**/TestResults/**" ] } ]
+    }
+  ]
+}

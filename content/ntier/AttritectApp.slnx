@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AttritectApp.Data/AttritectApp.Data.csproj" />
+    <Project Path="src/AttritectApp.Business/AttritectApp.Business.csproj" />
+    <Project Path="src/AttritectApp.Web/AttritectApp.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AttritectApp.Tests/AttritectApp.Tests.csproj" />
+    <Project Path="tests/AttritectApp.LayerTests/AttritectApp.LayerTests.csproj" />
+  </Folder>
+</Solution>

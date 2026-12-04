@@ -1,0 +1,10 @@
+{
+  "$schema": "http://json.schemastore.org/dotnetcli.host",
+  "symbolInfo": {
+    "entity": { "longName": "entity", "shortName": "e" },
+    "entityNamespace": { "longName": "entity-namespace", "shortName": "en" },
+    "namespace": { "longName": "namespace", "shortName": "ns" },
+    "page": { "longName": "page", "shortName": "p" },
+    "events": { "longName": "events", "shortName": "ev" }
+  }
+}

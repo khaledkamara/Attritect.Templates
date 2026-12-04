@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AttritectApp/AttritectApp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AttritectApp.Tests/AttritectApp.Tests.csproj" />
+  </Folder>
+</Solution>

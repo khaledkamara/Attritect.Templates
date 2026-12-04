@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Application: [CrudPage] page models, page events, translations. References Domain and the framework-free engine
+    package Attritect.Abstractions; never EF Core or ASP.NET Core (the architecture tests check it).
+    Add Attritect.Core only to override an engine step by inheritance.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\AttritectApp.Domain\AttritectApp.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Attritect.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+</Project>

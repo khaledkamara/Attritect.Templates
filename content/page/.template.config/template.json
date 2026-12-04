@@ -1,0 +1,167 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Attritect",
+  "classifications": [
+    "Attritect",
+    "Page"
+  ],
+  "identity": "Attritect.Templates.Page",
+  "groupIdentity": "Attritect.Page",
+  "name": "Attritect page",
+  "shortName": "attritect-page",
+  "description": "A new [CrudPage] model and its page-events class in the current folder. Run it in the project that holds your page models.",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "sourceName": "AttritectPage",
+  "defaultName": "Item",
+  "symbols": {
+    "entity": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The entity type the page reads and writes (default: the page name)."
+    },
+    "entityType": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "entity",
+        "fallbackVariableName": "name"
+      },
+      "replaces": "ENTITY_TYPE"
+    },
+    "entityNamespace": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The entity's namespace, when it differs from the page's (e.g. MyApp.Domain.Catalog).",
+      "replaces": "ENTITY_NAMESPACE",
+      "defaultValue": ""
+    },
+    "hasEntityNamespace": {
+      "type": "computed",
+      "value": "(entityNamespace != \"\")"
+    },
+    "rootNamespace": {
+      "type": "bind",
+      "binding": "msbuild:RootNamespace",
+      "defaultValue": "MyApp"
+    },
+    "namespace": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The page's namespace (default: the project's root namespace)."
+    },
+    "pageNamespace": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "namespace",
+        "fallbackVariableName": "rootNamespace"
+      },
+      "replaces": "PAGE_NAMESPACE"
+    },
+    "nameWords": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "name",
+        "steps": [
+          {
+            "regex": "([a-z0-9])([A-Z])",
+            "replacement": "$1 $2"
+          }
+        ]
+      },
+      "replaces": "PAGE_ITEM_TITLE"
+    },
+    "titleDefault": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": {
+        "symbols": [
+          {
+            "type": "ref",
+            "value": "nameWords"
+          },
+          {
+            "type": "const",
+            "value": "s"
+          }
+        ],
+        "separator": ""
+      },
+      "replaces": "PAGE_TITLE"
+    },
+    "nameKebab": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "name",
+        "steps": [
+          {
+            "regex": "([a-z0-9])([A-Z])",
+            "replacement": "$1-$2"
+          }
+        ]
+      }
+    },
+    "nameKebabLower": {
+      "type": "generated",
+      "generator": "casing",
+      "parameters": {
+        "source": "nameKebab",
+        "toLower": true
+      }
+    },
+    "pageIdDefault": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": {
+        "symbols": [
+          {
+            "type": "ref",
+            "value": "nameKebabLower"
+          },
+          {
+            "type": "const",
+            "value": "s"
+          }
+        ],
+        "separator": ""
+      }
+    },
+    "page": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The route and permission name (default: the name in kebab case plus s, e.g. product-reports)."
+    },
+    "pageId": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "page",
+        "fallbackVariableName": "pageIdDefault"
+      },
+      "replaces": "PAGE_ID"
+    },
+    "events": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Also create the page-events class for business rules."
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!events)",
+          "exclude": [
+            "AttritectPageEvents.cs"
+          ]
+        }
+      ]
+    }
+  ]
+}
