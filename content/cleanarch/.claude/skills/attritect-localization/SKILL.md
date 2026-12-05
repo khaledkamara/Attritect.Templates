@@ -26,9 +26,24 @@ For each new English text, add an entry **whose name is exactly the English text
 ```
 
 - The name must match character for character (spaces, punctuation, case).
+- Without a label, the key is the **property name as written** (`LengthMeters`); an enum value without
+  `[Display(Name)]` is the **member name as written** (`LowerIsBetter`). Prefer giving the friendly English text in
+  the attribute and using that as the key.
 - Don't use `name=` values made up as codes: the English text **is** the key.
 - Messages with values use placeholders: `"{0} is required."`.
 - Keep the XML valid: escape `&` as `&amp;` and `<` as `&lt;`.
+
+## What the engine already translates
+
+The engine ships Arabic for its own messages, validation messages and the role pages: don't add those keys unless
+you want different wording (your resources win). Validation messages use the field's label, so translating the label
+is enough.
+
+## Arabic search and digits
+
+- Arabic names should match across spellings: `[Search(Op.Contains, Normalization = TextNormalization.Arabic)]`, or
+  `o.TextNormalization = TextNormalization.Arabic` app-wide (check `AGENTS.md` for the project's choice).
+- Filters and ids accept Arabic-Indic and Persian digits; don't convert them yourself.
 
 ## Right to left and dates
 

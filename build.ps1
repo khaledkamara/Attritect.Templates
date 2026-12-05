@@ -6,11 +6,21 @@
     ./build.ps1                 # all templates
 .EXAMPLE
     ./build.ps1 -Only cleanarch # one template's cases
+.EXAMPLE
+    ./build.ps1 -AttritectVersion latest                       # move to the newest Attritect on nuget.org, then test
+.EXAMPLE
+    ./build.ps1 -AttritectVersion 0.1.0-preview.2 -EngineFeed ../Attritect/artifacts/packages   # test before publishing
 #>
 [CmdletBinding()]
 param(
     [string] $Only,
-    [switch] $KeepInstalled
+    [switch] $KeepInstalled,
+    # The Attritect version every template uses: a version, or "latest" (the newest on nuget.org). Written into
+    # shared/Directory.Packages.props, so the templates keep the version they were tested with.
+    [string] $AttritectVersion,
+    # A folder of Attritect packages to test with (e.g. a release build not on nuget.org yet). Only for this test run:
+    # the generated test solutions get a nuget.config; the templates themselves don't.
+    [string] $EngineFeed
 )
 
 $ErrorActionPreference = 'Stop'
@@ -22,6 +32,18 @@ function Invoke-Step([string] $Title, [scriptblock] $Action) {
     & $Action
     if ($LASTEXITCODE -ne 0) { throw "$Title failed (exit code $LASTEXITCODE)." }
 }
+
+if ($AttritectVersion) {
+    if ($AttritectVersion -eq 'latest') {
+        $versions = (Invoke-RestMethod 'https://api.nuget.org/v3-flatcontainer/attritect.core/index.json').versions
+        $AttritectVersion = $versions[-1]
+        Write-Host "Latest Attritect on nuget.org: $AttritectVersion"
+    }
+    $props = Join-Path $root 'shared/Directory.Packages.props'
+    $text = [IO.File]::ReadAllText($props) -replace '<AttritectVersion>[^<]*</AttritectVersion>', "<AttritectVersion>$AttritectVersion</AttritectVersion>"
+    [IO.File]::WriteAllText($props, $text, (New-Object Text.UTF8Encoding $false))
+}
+if ($EngineFeed) { $EngineFeed = (Resolve-Path $EngineFeed).Path }
 
 & (Join-Path $root 'scripts/sync.ps1')
 
@@ -53,6 +75,16 @@ try {
         if ($installed -notmatch [regex]::Escape($case.Template)) { Write-Warning "$($case.Template) not in the package yet: skipped"; continue }
         $out = Join-Path $work $case.Id
         Invoke-Step "$($case.Id): new"   { dotnet new $case.Template -n Shop -o $out @($case.Args) }
+        if ($EngineFeed) {
+            @"
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <add key="attritect-test-feed" value="$EngineFeed" />
+  </packageSources>
+</configuration>
+"@ | Set-Content (Join-Path $out 'nuget.config') -Encoding utf8
+        }
         Push-Location $out      # dotnet test reads the generated solution's global.json (test runner) from here
         try {
             Invoke-Step "$($case.Id): build" { dotnet build Shop.slnx -warnaserror -nologo -v q }
