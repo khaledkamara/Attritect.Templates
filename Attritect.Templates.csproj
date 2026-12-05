@@ -11,7 +11,7 @@
     <Description>dotnet new templates for Attritect, the architecture engine for attribute-driven .NET apps: minimal, Clean Architecture, N-tier and DDD solutions, plus an item template for a new page. Each one is AI-ready.</Description>
     <PackageTags>attritect;dotnet-new;templates;clean-architecture;ddd;n-tier;crud;aspnetcore;efcore</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/khaledkamara/Attritect</PackageProjectUrl>
+    <PackageProjectUrl>https://attritect.io</PackageProjectUrl>
     <RepositoryUrl>https://github.com/khaledkamara/Attritect.Templates</RepositoryUrl>
     <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
