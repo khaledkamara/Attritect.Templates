@@ -3,7 +3,7 @@
   <!-- Central package versions: change a version once here. -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <AttritectVersion>0.1.0-preview.2</AttritectVersion>
+    <AttritectVersion>0.2.0</AttritectVersion>
     <MicrosoftVersion>10.0.15</MicrosoftVersion> <!-- EF Core and the other Microsoft 10.0 packages -->
   </PropertyGroup>
 
