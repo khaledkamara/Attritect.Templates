@@ -21,11 +21,28 @@
         { "choice": "sqlserver", "description": "SQL Server (LocalDB in development)" }
       ]
     },
-    "sqlserver": { "type": "computed", "value": "(db == \"sqlserver\")" }
+    "sqlserver": { "type": "computed", "value": "(db == \"sqlserver\")" },
+    "tenancy": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Multi-tenant SaaS: a Tenants page, tenant-owned Categories and Products, a development sign-in per tenant (X-Tenant header) and a tenant-isolation test."
+    }
   },
   "sources": [
     {
-      "modifiers": [ { "exclude": [ "**/bin/**", "**/obj/**", "**/*.db", "**/*.db-*", "**/TestResults/**" ] } ]
+      "modifiers": [
+        { "exclude": [ "**/bin/**", "**/obj/**", "**/*.db", "**/*.db-*", "**/TestResults/**" ] },
+        {
+          "condition": "(!tenancy)",
+          "exclude": [
+            "src/AttritectApp.Domain/Tenancy/**",
+            "src/AttritectApp.Application/Tenancy/**",
+            "src/AttritectApp.Infrastructure/Persistence/Configurations/TenantConfiguration.cs",
+            "tests/AttritectApp.Tests/TenancyTests.cs"
+          ]
+        }
+      ]
     }
   ]
 }

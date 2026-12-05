@@ -16,11 +16,20 @@ builder.Services
     .AddCrudEngine(o =>
     {
         o.AddPagesFrom(AttritectApp.Application.DependencyInjection.Assembly)
+#if (tenancy)
+         .UseLocalization<SharedResource>()          // titles, labels and messages from SharedResource.*.resx
+         .UseMultiTenancy<int>();                    // entities with TenantId are tenant data: filtered, stamped, checked
+#else
          .UseLocalization<SharedResource>();         // titles, labels and messages from SharedResource.*.resx
+#endif
         o.CaseInsensitiveText = true;                // "ham" finds "Hammer" on every database
     })
     .UseEntityFrameworkCore<AppDbContext>()
+#if (tenancy)
+    .AddHttpApi(o => o.HostRole = "admin");          // the host manages tenants and sees across them
+#else
     .AddHttpApi();
+#endif
 
 builder.Services.AddLocalization();
 builder.Services.AddOpenApi();

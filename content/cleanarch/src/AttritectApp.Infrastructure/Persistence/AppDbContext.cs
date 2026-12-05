@@ -1,4 +1,7 @@
 using AttritectApp.Domain.Catalog;
+#if (tenancy)
+using AttritectApp.Domain.Tenancy;
+#endif
 using Microsoft.EntityFrameworkCore;
 
 namespace AttritectApp.Infrastructure.Persistence;
@@ -9,6 +12,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Category> Categories => Set<Category>();
 
     public DbSet<Product> Products => Set<Product>();
+#if (tenancy)
+
+    public DbSet<Tenant> Tenants => Set<Tenant>();
+#endif
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

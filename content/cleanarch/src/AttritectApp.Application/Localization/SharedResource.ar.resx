@@ -20,4 +20,9 @@
   <data name="Created" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
   <data name="A discontinued product can&apos;t have stock." xml:space="preserve"><value>لا يمكن أن يكون لمنتج متوقف مخزون.</value></data>
   <data name="Sell or write off the stock before deleting the product." xml:space="preserve"><value>بِع المخزون أو اشطبه قبل حذف المنتج.</value></data>
+<!--#if (tenancy) -->
+  <data name="Administration" xml:space="preserve"><value>الإدارة</value></data>
+  <data name="Tenants" xml:space="preserve"><value>المستأجرون</value></data>
+  <data name="Tenant" xml:space="preserve"><value>المستأجر</value></data>
+<!--#endif -->
 </root>

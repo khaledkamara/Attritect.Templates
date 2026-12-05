@@ -4,6 +4,10 @@ namespace AttritectApp.Domain.Catalog;
 public class Category
 {
     public int Id { get; set; }
+#if (tenancy)
+
+    public int TenantId { get; set; }                  // the owning tenant: set and checked by the engine, never by the request
+#endif
 
     public string Name { get; set; } = "";
 

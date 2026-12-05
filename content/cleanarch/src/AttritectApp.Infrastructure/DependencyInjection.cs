@@ -1,3 +1,6 @@
+#if (tenancy)
+using AttritectApp.Domain.Tenancy;
+#endif
 using AttritectApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,10 +31,19 @@ public static class DependencyInjection
     {
         ArgumentNullException.ThrowIfNull(services);
         await using var scope = services.CreateAsyncScope();
-        var database = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
-        if (database.GetMigrations().Any())
-            await database.MigrateAsync(cancellationToken);
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        if (db.Database.GetMigrations().Any())
+            await db.Database.MigrateAsync(cancellationToken);
         else
-            await database.EnsureCreatedAsync(cancellationToken);
+            await db.Database.EnsureCreatedAsync(cancellationToken);
+#if (tenancy)
+
+        // Two demo tenants (ids 1 and 2) to try the API with the X-Tenant header. Development and tests only.
+        if (!await db.Tenants.AnyAsync(cancellationToken))
+        {
+            db.Tenants.AddRange(new Tenant { Name = "Demo tenant 1" }, new Tenant { Name = "Demo tenant 2" });
+            await db.SaveChangesAsync(cancellationToken);
+        }
+#endif
     }
 }

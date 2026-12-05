@@ -18,6 +18,10 @@ dotnet new install Attritect.Templates
 
 Options for the solution templates: `--db sqlite` (default, no setup) or `--db sqlserver`.
 
+Multi-tenant SaaS: `dotnet new attritect-cleanarch -n MyApp --tenancy` adds a Tenants page, makes the sample pages
+tenant data (filtered, stamped and checked by the engine), signs development requests in per tenant (`X-Tenant`
+header) and includes a test that proves one tenant never sees another tenant's rows.
+
 Every solution uses the free Attritect packages from nuget.org, runs and tests out of the box, and includes the
 Attritect AI kit (`AGENTS.md` and skills) so AI coding assistants follow the project's rules from day one.
 

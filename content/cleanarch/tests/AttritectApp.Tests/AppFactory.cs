@@ -26,6 +26,19 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         });
     }
 
+#if (tenancy)
+    /// <summary>A client signed in as a user of one tenant (development sign-in: the X-Tenant header).</summary>
+    public HttpClient CreateTenantClient(int tenantId)
+    {
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Add("X-Tenant", tenantId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return client;
+    }
+
+    /// <summary>A client signed in as the host (role "admin"): manages tenants, sees across them.</summary>
+    public HttpClient CreateHostClient() => CreateClient();
+
+#endif
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();

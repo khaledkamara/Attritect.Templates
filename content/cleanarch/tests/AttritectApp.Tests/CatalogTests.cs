@@ -7,7 +7,11 @@ namespace AttritectApp.Tests;
 /// <summary>The sample pages, end to end over HTTP.</summary>
 public class CatalogTests(AppFactory factory) : IClassFixture<AppFactory>
 {
+#if (tenancy)
+    private readonly HttpClient _client = factory.CreateTenantClient(1);   // a user of demo tenant 1
+#else
     private readonly HttpClient _client = factory.CreateClient();
+#endif
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private async Task<int> CreateCategoryAsync(string name)

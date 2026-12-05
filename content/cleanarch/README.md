@@ -22,6 +22,30 @@ Then open http://localhost:5280/api/crud/pages (the pages), `/api/crud/products?
 developer with every permission (`Security/DevelopmentSignIn.cs`): **replace that with real authentication before
 going live.**
 
+<!--#if (tenancy) -->
+### Multi-tenancy
+
+This is a multi-tenant app: Categories and Products belong to a tenant (they have `TenantId`), and the engine
+filters, stamps and checks the tenant on every read and write. Development creates two demo tenants (ids 1 and 2).
+The development sign-in picks the caller from the `X-Tenant` header:
+
+```powershell
+# A user of tenant 1 adds a category; a user of tenant 2 doesn't see it
+Invoke-RestMethod -Method Post http://localhost:5280/api/crud/categories -Headers @{ "X-Tenant" = "1" } -ContentType application/json -Body '{"name":"Tools"}'
+Invoke-RestMethod http://localhost:5280/api/crud/categories -Headers @{ "X-Tenant" = "2" }
+
+# No header: the host (role "admin"), who manages tenants
+Invoke-RestMethod -Method Post http://localhost:5280/api/crud/tenants -ContentType application/json -Body '{"name":"Acme"}'
+```
+
+`tests/AttritectApp.Tests/TenancyTests.cs` proves the isolation (lists, search, get, update, delete, links,
+unique names, the Tenants page). For every new tenant-owned entity: add `public int TenantId { get; set; }`, a
+foreign key to `Tenant`, unique indexes that start with `TenantId`, and the same checks in that test.
+
+In production, your sign-in issues a `tenant_id` claim per tenant the user belongs to (several: the `X-Tenant`
+header picks the active one; one the user doesn't belong to is a 403) and the `admin` role to the host's staff.
+
+<!--#endif -->
 ```powershell
 dotnet test
 ```
