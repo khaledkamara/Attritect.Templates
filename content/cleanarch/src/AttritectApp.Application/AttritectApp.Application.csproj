@@ -3,7 +3,7 @@
   <!--
     Application: [CrudPage] page models, page events, translations. References Domain and the framework-free engine
     package Attritect.Abstractions; never EF Core or ASP.NET Core (the architecture tests check it).
-    Add Attritect.Core only to override an engine step by inheritance.
+    Add Attritect.Core to read other pages from rules (ICrudService<T>) or to override an engine step.
   -->
   <ItemGroup>
     <ProjectReference Include="..\AttritectApp.Domain\AttritectApp.Domain.csproj" />

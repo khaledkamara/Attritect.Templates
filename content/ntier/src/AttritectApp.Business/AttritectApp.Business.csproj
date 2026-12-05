@@ -2,7 +2,8 @@
 
   <!--
     Business tier: [CrudPage] page models, page events (the business rules) and translations. Uses the data tier
-    below it; knows nothing about the web tier. Add Attritect.Core only to override an engine step by inheritance.
+    below it; knows nothing about the web tier. Add Attritect.Core to read other pages from rules (ICrudService<T>)
+    or to override an engine step.
   -->
   <ItemGroup>
     <ProjectReference Include="..\AttritectApp.Data\AttritectApp.Data.csproj" />

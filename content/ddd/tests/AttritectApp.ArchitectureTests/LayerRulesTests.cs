@@ -1,5 +1,5 @@
 using System.Reflection;
-using AttritectApp.Domain.Catalog;
+using AttritectApp.Domain;
 
 namespace AttritectApp.ArchitectureTests;
 
@@ -9,7 +9,7 @@ namespace AttritectApp.ArchitectureTests;
 /// </summary>
 public class LayerRulesTests
 {
-    private static readonly Assembly Domain = typeof(Product).Assembly;
+    private static readonly Assembly Domain = typeof(DomainAssembly).Assembly;
     private static readonly Assembly Application = typeof(Application.DependencyInjection).Assembly;
     private static readonly Assembly Infrastructure = typeof(Infrastructure.DependencyInjection).Assembly;
     private static readonly Assembly Web = typeof(Program).Assembly;

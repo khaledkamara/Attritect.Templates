@@ -1,5 +1,4 @@
 using System.Reflection;
-using AttritectApp.Data.Entities;
 
 namespace AttritectApp.LayerTests;
 
@@ -9,7 +8,7 @@ namespace AttritectApp.LayerTests;
 /// </summary>
 public class TierRulesTests
 {
-    private static readonly Assembly Data = typeof(Product).Assembly;
+    private static readonly Assembly Data = typeof(Data.DependencyInjection).Assembly;
     private static readonly Assembly Business = typeof(Business.DependencyInjection).Assembly;
     private static readonly Assembly Web = typeof(Program).Assembly;
 
