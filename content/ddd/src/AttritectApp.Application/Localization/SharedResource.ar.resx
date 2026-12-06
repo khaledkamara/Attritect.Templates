@@ -16,6 +16,7 @@
   <data name="Status" xml:space="preserve"><value>الحالة</value></data>
   <data name="Draft" xml:space="preserve"><value>مسودة</value></data>
   <data name="Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Category '{0}' is not active." xml:space="preserve"><value>التصنيف '{0}' غير نشط.</value></data>
   <data name="Discontinued" xml:space="preserve"><value>متوقف</value></data>
   <data name="Created" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
   <data name="A discontinued product can&apos;t have stock." xml:space="preserve"><value>لا يمكن أن يكون لمنتج متوقف مخزون.</value></data>

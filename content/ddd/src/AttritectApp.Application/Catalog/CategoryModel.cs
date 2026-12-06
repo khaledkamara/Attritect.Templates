@@ -16,4 +16,7 @@ public class CategoryModel
 
     [Field(Type = FieldType.TextArea), SafeText(500)]
     public string? Description { get; set; }
+
+    [Grid, Search(Op.Eq), Field(Label = "Active")]
+    public bool IsActive { get; set; } = true;
 }

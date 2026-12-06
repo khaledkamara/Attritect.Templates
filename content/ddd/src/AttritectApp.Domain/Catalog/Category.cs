@@ -11,13 +11,19 @@ public class Category : AggregateRoot
 
     public string? Description { get; private set; }
 
-    public static Category Create(string name, string? description)
+    /// <summary>Inactive categories take no new products (a rule across two aggregates: see ProductRules).</summary>
+    public bool IsActive { get; private set; } = true;
+
+    public static Category Create(string name, string? description, bool isActive = true)
     {
         var category = new Category();
         category.Rename(name);
         category.Describe(description);
+        category.SetActive(isActive);
         return category;
     }
+
+    public void SetActive(bool isActive) => IsActive = isActive;
 
     public void Rename(string name)
     {

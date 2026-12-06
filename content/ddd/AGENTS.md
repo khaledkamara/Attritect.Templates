@@ -54,7 +54,7 @@ The entity stays a plain class. The page model maps to it **by property name**; 
 - Put business rules in a `CrudPageEvents<TModel>` subclass next to the page (validation, cancel a delete, set values).
 - Add every new title, label and message to the translation resources, in every culture the project supports.
 - For a new entity: entity (Domain) â†’ EF configuration and `DbSet` (Infrastructure) â†’ migration â†’ page model.
-- After any change: `dotnet build` (the compile-time checks CRUD001â€“CRUD017 run here) and `dotnet test`.
+- After any change: `dotnet build` (the compile-time checks CRUD001â€“CRUD019 run here) and `dotnet test`.
 
 **Don't**
 
@@ -73,7 +73,7 @@ The entity stays a plain class. The page model maps to it **by property name**; 
 | Code path | Tenant filtering | Permission checks |
 |---|---|---|
 | The HTTP API (`/api/crud/...`), and the Pro admin UI through it | yes | yes (`crud:{page}:{action}`) |
-| `ICrudService<T>` / `ICrudLookups` called from your own code | yes | **no** (unless `o.EnforcePermissionsInService = true`): check first, or use the project's own command or operation mechanism |
+| `ICrudService<T>` / `ICrudReader<T>` / `ICrudLookups` called from your own code | yes | **no** (unless `o.EnforcePermissionsInService = true`): check first, or use the project's own command or operation mechanism |
 | Your own EF queries, `ExecuteUpdate` / `ExecuteDelete`, raw SQL | **no**: the engine adds only a soft-delete filter to EF; filter by the tenant column yourself | **no** |
 | Background jobs, Blazor circuits | only if the project supplies the user and tenant there (the default providers read the HTTP request) | same |
 
@@ -108,8 +108,10 @@ Step-by-step recipes live in `.claude/skills/`. Every AI tool can read them as p
 |---|---|
 | CRUD001 | Add `Entity = typeof(...)` to `[CrudPage]` |
 | CRUD002 | Give the model one key: a property named `Id`, or one `[Key]` |
-| CRUD003 | The property doesn't exist on the entity: fix the name, or flatten it (`CategoryName`) |
+| CRUD003 | The property doesn't exist on the entity: fix the name, or flatten it (`CategoryName`). On a `[Computed]` column: remove `Sortable`. With `[Unique(Within = ...)]`: name another page property mapped to an entity column |
 | CRUD004 | `Contains` / `StartsWith` only work on text: use `Eq`, `Between` or `In` |
 | CRUD006 | `DefaultSort` names a property that doesn't map |
+| CRUD018 | `[ServerSet]` goes without `[Field]`, not on the key or a `[Computed]` value |
+| CRUD019 | A `[Parent]` page follows its parent's row rules: add a navigation from the child entity to the parent entity, or set `InheritRowRules = false` on purpose |
 
 The full list is in the Attritect guide, "Compile-time checks and generated names".

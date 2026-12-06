@@ -73,6 +73,36 @@ public class CatalogTests(AppFactory factory) : IClassFixture<AppFactory>
     }
 
     [Fact]
+    public async Task An_inactive_category_takes_no_products()
+    {
+        using var category = await _client.PostAsJsonAsync("/api/crud/categories", new { name = "Archive", isActive = false }, Ct);
+        var categoryId = (await category.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt32();
+
+        using var refused = await _client.PostAsJsonAsync("/api/crud/products", new { name = "Old lamp", categoryId, price = 5m }, Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);                    // ProductRules, through ICrudReader
+        var errors = (await refused.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("errors");
+        Assert.Equal("Category 'Archive' is not active.", errors.GetProperty("categoryId")[0].GetString());
+
+        using var arabic = new HttpRequestMessage(HttpMethod.Post, "/api/crud/products")
+        {
+            Content = JsonContent.Create(new { name = "Old lamp", categoryId, price = 5m }),
+        };
+        arabic.Headers.AcceptLanguage.ParseAdd("ar");
+        using var arabicResponse = await _client.SendAsync(arabic, Ct);
+        var arabicErrors = (await arabicResponse.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("errors");
+        Assert.Equal("التصنيف 'Archive' غير نشط.", arabicErrors.GetProperty("categoryId")[0].GetString());
+
+        var activeId = await CreateCategoryAsync("Lighting");
+        using var created = await _client.PostAsJsonAsync("/api/crud/products", new { name = "New lamp", categoryId = activeId, price = 9m }, Ct);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt32();
+
+        using var moved = await _client.PutAsJsonAsync($"/api/crud/products/{id}",
+            new { id, name = "New lamp", categoryId, price = 9m, stock = 0, status = 2 }, Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, moved.StatusCode);                      // updates follow the rule too
+    }
+
+    [Fact]
     public async Task The_schema_follows_the_request_language()
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, "/api/crud/products/schema");
