@@ -13,5 +13,5 @@ Created from the Attritect minimal template: one project.
 | Custom data access | none yet; custom code must check permissions itself (see below) |
 | Who the host is | no host role configured |
 | Sign-in | a development-only middleware in `Program.cs` signs everyone in with `crud:*`: replace before going live |
-| Build and test | `dotnet build` then `dotnet test` |
+| Build and test | `dotnet build` while working; `dotnet test` once at the end |
 

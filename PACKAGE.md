@@ -22,6 +22,9 @@ Multi-tenant SaaS: `dotnet new attritect-cleanarch -n MyApp --tenancy` adds a Te
 tenant data (filtered, stamped and checked by the engine), signs development requests in per tenant (`X-Tenant`
 header) and includes a test that proves one tenant never sees another tenant's rows.
 
+No sample: `dotnet new attritect-cleanarch -n MyApp --empty` starts without the Categories and Products pages
+(the engine, tenancy, tests and AI kit stay), so you or your AI assistant start from your own pages.
+
 Every solution uses the free Attritect packages from nuget.org, runs and tests out of the box, and includes the
 Attritect AI kit (`AGENTS.md` and skills) so AI coding assistants follow the project's rules from day one.
 

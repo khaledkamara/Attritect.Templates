@@ -13,7 +13,7 @@
 
 Each solution template uses the same sample (Categories → Products), so the architectures can be compared side by
 side, and supports `--db sqlite|sqlserver`. `attritect-cleanarch` also has `--tenancy` (multi-tenant SaaS, with a
-tenant-isolation test).
+tenant-isolation test) and `--empty` (no sample pages, for starting your own app).
 
 ## Layout
 

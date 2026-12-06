@@ -4,22 +4,28 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+<!--#if (!empty) -->
   <data name="Catalog" xml:space="preserve"><value>الكتالوج</value></data>
   <data name="Categories" xml:space="preserve"><value>التصنيفات</value></data>
   <data name="Category" xml:space="preserve"><value>التصنيف</value></data>
   <data name="Products" xml:space="preserve"><value>المنتجات</value></data>
   <data name="Product" xml:space="preserve"><value>المنتج</value></data>
+<!--#endif -->
   <data name="Name" xml:space="preserve"><value>الاسم</value></data>
   <data name="Description" xml:space="preserve"><value>الوصف</value></data>
+<!--#if (!empty) -->
   <data name="Price" xml:space="preserve"><value>السعر</value></data>
   <data name="Stock" xml:space="preserve"><value>المخزون</value></data>
+<!--#endif -->
   <data name="Status" xml:space="preserve"><value>الحالة</value></data>
   <data name="Draft" xml:space="preserve"><value>مسودة</value></data>
   <data name="Active" xml:space="preserve"><value>نشط</value></data>
+<!--#if (!empty) -->
   <data name="Discontinued" xml:space="preserve"><value>متوقف</value></data>
   <data name="Created" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
   <data name="A discontinued product can&apos;t have stock." xml:space="preserve"><value>لا يمكن أن يكون لمنتج متوقف مخزون.</value></data>
   <data name="Sell or write off the stock before deleting the product." xml:space="preserve"><value>بِع المخزون أو اشطبه قبل حذف المنتج.</value></data>
+<!--#endif -->
 <!--#if (tenancy) -->
   <data name="Administration" xml:space="preserve"><value>الإدارة</value></data>
   <data name="Tenants" xml:space="preserve"><value>المستأجرون</value></data>

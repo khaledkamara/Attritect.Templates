@@ -19,7 +19,7 @@ Created from the Attritect N-tier template: each tier uses only the tier below i
 | Custom data access | none yet; custom code must check permissions itself (see below) |
 | Who the host is | no host role configured |
 | Sign-in | `src/AttritectApp.Web/Security/DevelopmentSignIn.cs`, development only: replace with real authentication |
-| Build and test | `dotnet build` then `dotnet test` |
+| Build and test | `dotnet build` while working; `dotnet test` once at the end |
 
 Where the generic skills say Domain / Application / Infrastructure, read: entities â†’ Data, page models and rules â†’
 Business, DbContext and migrations â†’ Data, wiring â†’ Web.
@@ -47,7 +47,8 @@ The entity stays a plain class. The page model maps to it **by property name**; 
 - Put business rules in a `CrudPageEvents<TModel>` subclass next to the page (validation, cancel a delete, set values).
 - Add every new title, label and message to the translation resources, in every culture the project supports.
 - For a new entity: entity (Domain) â†’ EF configuration and `DbSet` (Infrastructure) â†’ migration â†’ page model.
-- After any change: `dotnet build` (the compile-time checks CRUD001â€“CRUD019 run here) and `dotnet test`.
+- Build when you need the compiler's answer (`dotnet build`: the compile-time checks CRUD001â€“CRUD019 run here). Run
+  `dotnet test` once, when the whole change is written, and again only to confirm a fix; not after every file or step.
 
 **Don't**
 

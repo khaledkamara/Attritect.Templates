@@ -22,6 +22,12 @@
       ]
     },
     "sqlserver": { "type": "computed", "value": "(db == \"sqlserver\")" },
+    "empty": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "No sample pages: start without the Categories and Products sample (the engine, tenancy, tests and AI kit stay)."
+    },
     "tenancy": {
       "type": "parameter",
       "datatype": "bool",
@@ -33,6 +39,20 @@
     {
       "modifiers": [
         { "exclude": [ "**/bin/**", "**/obj/**", "**/*.db", "**/*.db-*", "**/TestResults/**" ] },
+        {
+          "condition": "(empty)",
+          "exclude": [
+            "src/AttritectApp.Domain/Catalog/**",
+            "src/AttritectApp.Application/Catalog/**",
+            "src/AttritectApp.Infrastructure/Persistence/Configurations/CategoryConfiguration.cs",
+            "src/AttritectApp.Infrastructure/Persistence/Configurations/ProductConfiguration.cs",
+            "tests/AttritectApp.Tests/CatalogTests.cs"
+          ]
+        },
+        {
+          "condition": "(!empty)",
+          "exclude": [ "tests/AttritectApp.Tests/ApiTests.cs" ]
+        },
         {
           "condition": "(!tenancy)",
           "exclude": [

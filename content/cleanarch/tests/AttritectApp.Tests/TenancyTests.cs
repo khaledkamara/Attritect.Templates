@@ -24,6 +24,7 @@ public class TenancyTests(AppFactory factory) : IClassFixture<AppFactory>
     private static async Task<JsonElement[]> ListAsync(HttpClient client, string page) =>
         [.. (await client.GetFromJsonAsync<JsonElement>($"/api/crud/{page}", Ct)).GetProperty("items").EnumerateArray()];
 
+#if (!empty)
     [Fact]
     public async Task A_tenant_never_sees_or_changes_another_tenants_rows()
     {
@@ -74,6 +75,29 @@ public class TenancyTests(AppFactory factory) : IClassFixture<AppFactory>
         Assert.Equal(HttpStatusCode.BadRequest, duplicate.StatusCode);              // same tenant: refused
     }
 
+#else
+    /// <summary>
+    /// The leak test for one tenant-owned page: tenant 1 creates a row from <paramref name="body"/>, and tenant 2 can't
+    /// list, open, change or delete it. Call it once for every tenant-owned page you add, for example
+    /// <c>[Fact] public Task Courses_are_isolated() => AssertIsolatedAsync("courses", new { title = "Secret" });</c>,
+    /// and test that a lookup to another tenant's row is refused (400).
+    /// </summary>
+    protected async Task AssertIsolatedAsync(string page, object body)
+    {
+        var id = await CreateAsync(_tenant1, page, body);
+
+        Assert.DoesNotContain(await ListAsync(_tenant2, page), r => r.GetProperty("id").GetInt32() == id);
+        using (var get = await _tenant2.GetAsync($"/api/crud/{page}/{id}", Ct))
+            Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
+        using (var update = await _tenant2.PutAsJsonAsync($"/api/crud/{page}/{id}", body, Ct))
+            Assert.Equal(HttpStatusCode.NotFound, update.StatusCode);
+        using (var delete = await _tenant2.DeleteAsync($"/api/crud/{page}/{id}", Ct))
+            Assert.Equal(HttpStatusCode.NotFound, delete.StatusCode);
+        using (var own = await _tenant1.GetAsync($"/api/crud/{page}/{id}", Ct))
+            Assert.Equal(HttpStatusCode.OK, own.StatusCode);
+    }
+
+#endif
     [Fact]
     public async Task Tenants_are_managed_by_the_host_only()
     {

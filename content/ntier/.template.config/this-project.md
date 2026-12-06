@@ -14,7 +14,7 @@ Created from the Attritect N-tier template: each tier uses only the tier below i
 | Custom data access | none yet; custom code must check permissions itself (see below) |
 | Who the host is | no host role configured |
 | Sign-in | `src/AttritectApp.Web/Security/DevelopmentSignIn.cs`, development only: replace with real authentication |
-| Build and test | `dotnet build` then `dotnet test` |
+| Build and test | `dotnet build` while working; `dotnet test` once at the end |
 
 Where the generic skills say Domain / Application / Infrastructure, read: entities → Data, page models and rules →
 Business, DbContext and migrations → Data, wiring → Web.

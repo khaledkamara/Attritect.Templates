@@ -62,6 +62,8 @@ $cases = @(
     @{ Id = 'cleanarch-sqlserver'; Template = 'attritect-cleanarch'; Args = @('--db', 'sqlserver') },
     @{ Id = 'cleanarch-tenancy-sqlite';    Template = 'attritect-cleanarch'; Args = @('--tenancy') },
     @{ Id = 'cleanarch-tenancy-sqlserver'; Template = 'attritect-cleanarch'; Args = @('--tenancy', '--db', 'sqlserver') },
+    @{ Id = 'cleanarch-empty';         Template = 'attritect-cleanarch'; Args = @('--empty') },
+    @{ Id = 'cleanarch-empty-tenancy'; Template = 'attritect-cleanarch'; Args = @('--empty', '--tenancy') },
     @{ Id = 'ntier-sqlite';        Template = 'attritect-ntier';     Args = @() },
     @{ Id = 'ntier-sqlserver';     Template = 'attritect-ntier';     Args = @('--db', 'sqlserver') },
     @{ Id = 'ddd-sqlite';          Template = 'attritect-ddd';       Args = @() },

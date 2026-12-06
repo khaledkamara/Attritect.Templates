@@ -5,7 +5,11 @@ code. Cursor, GitHub Copilot, Windsurf, Codex, Gemini and Claude Code all load i
 
 ## This project
 
+<!--#if (empty) -->
+Created from the Attritect Clean Architecture template, without the sample pages (`--empty`).
+<!--#else -->
 Created from the Attritect Clean Architecture template.
+<!--#endif -->
 
 | | |
 |---|---|
@@ -16,8 +20,13 @@ Created from the Attritect Clean Architecture template.
 | Tests | `tests/AttritectApp.Tests` (API, on SQLite) and `tests/AttritectApp.ArchitectureTests` (layer rules) |
 <!--#if (tenancy) -->
 | Tenant key | `int`, property `TenantId` (`UseMultiTenancy<int>()` in Program.cs); `Tenant` entity in `src/AttritectApp.Domain/Tenancy` |
+<!--#if (empty) -->
+| Tenant data | every entity with `TenantId`: the engine filters, stamps and checks it. New tenant-owned entities get `public int TenantId { get; set; }`, a foreign key to `Tenant` and per-tenant unique indexes (`new { x.TenantId, x.Name }`) |
+| Tenant isolation test | `tests/AttritectApp.Tests/TenancyTests.cs`: for every new tenant-owned page add `[Fact] public Task Xs_are_isolated() => AssertIsolatedAsync("xs", new { ... });` and a test that a lookup to another tenant's row is a 400 |
+<!--#else -->
 | Tenant data | every entity with `TenantId` (Category, Product): the engine filters, stamps and checks it. New tenant-owned entities get `public int TenantId { get; set; }`, a foreign key to `Tenant` and per-tenant unique indexes (`new { x.TenantId, x.Name }`) |
 | Tenant isolation test | `tests/AttritectApp.Tests/TenancyTests.cs`: extend it for every new tenant-owned page |
+<!--#endif -->
 <!--#else -->
 | Tenant key | none: a single-tenant app (no `UseMultiTenancy`), so ignore the `Tenancy` rules until you add tenants |
 <!--#endif -->
@@ -34,7 +43,7 @@ Created from the Attritect Clean Architecture template.
 <!--#else -->
 | Sign-in | `src/AttritectApp.Web/Security/DevelopmentSignIn.cs`, development only: replace with real authentication |
 <!--#endif -->
-| Build and test | `dotnet build` then `dotnet test` |
+| Build and test | `dotnet build` while working; `dotnet test` once at the end |
 
 ## How Attritect works (30 seconds)
 
@@ -59,7 +68,8 @@ The entity stays a plain class. The page model maps to it **by property name**; 
 - Put business rules in a `CrudPageEvents<TModel>` subclass next to the page (validation, cancel a delete, set values).
 - Add every new title, label and message to the translation resources, in every culture the project supports.
 - For a new entity: entity (Domain) â†’ EF configuration and `DbSet` (Infrastructure) â†’ migration â†’ page model.
-- After any change: `dotnet build` (the compile-time checks CRUD001â€“CRUD019 run here) and `dotnet test`.
+- Build when you need the compiler's answer (`dotnet build`: the compile-time checks CRUD001â€“CRUD019 run here). Run
+  `dotnet test` once, when the whole change is written, and again only to confirm a fix; not after every file or step.
 
 **Don't**
 
