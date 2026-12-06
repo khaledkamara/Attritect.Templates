@@ -53,9 +53,11 @@ The entity stays a plain class. The page model maps to it **by property name**; 
 - Use `[SafeText(n)]` on free text (max length and no HTML) and `[Required]` / `[Range]` / `[Unique]` as needed.
 - Put business rules in a `CrudPageEvents<TModel>` subclass next to the page (validation, cancel a delete, set values).
 - Add every new title, label and message to the translation resources, in every culture the project supports.
-- For a new entity: entity (Domain) â†’ EF configuration and `DbSet` (Infrastructure) â†’ migration â†’ page model.
+- For a new entity: entity (Domain) â†’ EF configuration and `DbSet` (Infrastructure) â†’ migration if the project has
+  migrations ("Schema changes") â†’ page model.
 - Build when you need the compiler's answer (`dotnet build`: the compile-time checks CRUD001â€“CRUD019 run here). Run
   `dotnet test` once, when the whole change is written, and again only to confirm a fix; not after every file or step.
+  Run commands as they are, without pipes, redirects or log files: their output is short enough to read.
 
 **Don't**
 
@@ -91,11 +93,13 @@ check "This project" first:
 
 ## Skills
 
-Step-by-step recipes live in `.claude/skills/`. Every AI tool can read them as plain Markdown:
+Step-by-step recipes live in `.claude/skills/`. Every AI tool can read them as plain Markdown. Read only the one
+for the task: for new features, `attritect-add-feature` alone covers the usual entity, page, lookup, rule,
+translation and test work, and says when another skill is needed.
 
 | Task | Skill |
 |---|---|
-| Add a complete CRUD feature (entity â†’ migration â†’ page â†’ translations â†’ tests) | `.claude/skills/attritect-add-feature/SKILL.md` |
+| Add one or more complete CRUD features (entity â†’ page â†’ rules â†’ translations â†’ tests) | `.claude/skills/attritect-add-feature/SKILL.md` |
 | Write or change a page model (columns, search, fields, validation) | `.claude/skills/attritect-crud-page/SKILL.md` |
 | Lookups (foreign keys), master-detail pages, row actions, computed values | `.claude/skills/attritect-relations/SKILL.md` |
 | Business rules: page events, handlers, behaviors, overriding one engine step | `.claude/skills/attritect-rules/SKILL.md` |
