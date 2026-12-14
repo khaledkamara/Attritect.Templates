@@ -82,20 +82,8 @@ public class TenancyTests(AppFactory factory) : IClassFixture<AppFactory>
     /// <c>[Fact] public Task Courses_are_isolated() => AssertIsolatedAsync("courses", new { title = "Secret" });</c>,
     /// and test that a lookup to another tenant's row is refused (400).
     /// </summary>
-    protected async Task AssertIsolatedAsync(string page, object body)
-    {
-        var id = await CreateAsync(_tenant1, page, body);
-
-        Assert.DoesNotContain(await ListAsync(_tenant2, page), r => r.GetProperty("id").GetInt32() == id);
-        using (var get = await _tenant2.GetAsync($"/api/crud/{page}/{id}", Ct))
-            Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
-        using (var update = await _tenant2.PutAsJsonAsync($"/api/crud/{page}/{id}", body, Ct))
-            Assert.Equal(HttpStatusCode.NotFound, update.StatusCode);
-        using (var delete = await _tenant2.DeleteAsync($"/api/crud/{page}/{id}", Ct))
-            Assert.Equal(HttpStatusCode.NotFound, delete.StatusCode);
-        using (var own = await _tenant1.GetAsync($"/api/crud/{page}/{id}", Ct))
-            Assert.Equal(HttpStatusCode.OK, own.StatusCode);
-    }
+    protected Task AssertIsolatedAsync(string page, object body) =>
+        PageApi.AssertIsolatedAsync(new PageApi(_tenant1, page), new PageApi(_tenant2, page), body);
 
 #endif
     [Fact]

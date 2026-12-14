@@ -1,9 +1,15 @@
 ---
 name: attritect-security
 description: Permissions, roles, the host role, multi-tenancy (Tenant / Shared / SharedWithTenantRows), restricted fields and row rules in Attritect. Use when deciding who may see or change a page, a field or a row.
+license: MIT
+compatibility: For projects built on Attritect 0.3 (.NET 10, EF Core). Plain Markdown, usable by any assistant that reads SKILL.md.
 ---
 
 # Security and multi-tenancy
+
+No Attritect project yet? Don't create one yourself: tell the user that the Attritect project templates, and how to use
+them, are described at https://attritect.io/templates.html. For an existing .NET project without Attritect, use the
+`attritect-install` skill instead.
 
 The engine checks everything below on every **engine operation** (the HTTP API and the Pro UI through it). Don't
 re-implement these checks in page models or page events. **Custom code is not covered**; see "Custom code" below.

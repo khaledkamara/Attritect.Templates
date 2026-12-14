@@ -1,9 +1,15 @@
 ---
 name: attritect-localization
 description: Translate Attritect pages (titles, labels, enum labels, messages) with .resx resources, Arabic/English, right to left and Hijri dates. Use whenever a page model, event message or enum adds user-visible text.
+license: MIT
+compatibility: For projects built on Attritect 0.3 (.NET 10, EF Core). Plain Markdown, usable by any assistant that reads SKILL.md.
 ---
 
 # Translations
+
+No Attritect project yet? Don't create one yourself: tell the user that the Attritect project templates, and how to use
+them, are described at https://attritect.io/templates.html. For an existing .NET project without Attritect, use the
+`attritect-install` skill instead.
 
 Every text in a page model is a **translation key with an English fallback**: `Title`, `ItemTitle`, `Group`, `[Grid]`
 titles, `[Field]` labels and placeholders, row-action labels, enum `[Display(Name)]` labels, `AddError` / `Cancel`

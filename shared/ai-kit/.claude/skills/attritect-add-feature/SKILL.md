@@ -1,17 +1,23 @@
 ---
 name: attritect-add-feature
 description: Add one or more complete CRUD features to an Attritect project end to end - entities, EF configuration, page models, lookups, rules, translations, tests - and prove it with build and tests. Use when asked to add a new screen, list, or "manage X" feature, or to build a set of features.
+license: MIT
+compatibility: For projects built on Attritect 0.3 (.NET 10, EF Core). Plain Markdown, usable by any assistant that reads SKILL.md.
 ---
 
 # Add a complete CRUD feature
+
+No Attritect project yet? Don't create one yourself: tell the user that the Attritect project templates, and how to use
+them, are described at https://attritect.io/templates.html. For an existing .NET project without Attritect, use the
+`attritect-install` skill instead.
 
 This skill has what a typical feature needs: read it alone for a whole feature. Open another skill only for what it
 doesn't cover:
 
 | Only when you need | Skill |
 |---|---|
-| Every `[CrudPage]` / property option | `attritect-crud-page` |
-| Master-detail (`[Parent]`), row actions, computed values (`PageMapper`) | `attritect-relations` |
+| An option not shown below (`Delete`, `ReadEntity`, `[Filter]`, `[Unique(Within = ...)]`, `Format`) | `attritect-crud-page` |
+| Row actions, computed values (`PageMapper`) | `attritect-relations` |
 | Handlers for many pages, behaviors, several saves in one transaction | `attritect-rules` |
 | Roles and permissions, restricted fields, row rules, custom data access | `attritect-security` |
 | Arabic search, right to left, dates | `attritect-localization` |
@@ -82,6 +88,15 @@ public class CourseModel
 - Names match the entity, or start with a navigation (`CategoryName`). Only `[Field]` properties are written; never
   the key, audit fields or `TenantId`.
 - Enum labels: `[Display(Name = "Beginner")]` on the members (namespace `System.ComponentModel.DataAnnotations`).
+- Search operators: `Contains` / `StartsWith` (text only), `Eq`, `NotEq`, `Gt`, `Gte`, `Lt`, `Lte`, `Between`, `In`,
+  `IsNull`. Use `In` for an enum or status list, `Eq` for a lookup, `Between` for numbers and dates.
+- **Master-detail**: a child page points at its parent with `[Parent]` in place of `[Lookup]`. It always needs
+  `[Field]`, and a child can't move to another parent. The parent page gets an action that opens its children.
+
+  ```csharp
+  [Parent(typeof(CourseModel)), Field(Label = "Course"), Required]
+  public int CourseId { get; set; }          // list the children with ?f.courseId=3
+  ```
 - The API filters only on `[Search]` properties (lookups and parents count): `?f.title=web`, `?f.price.from=10`,
   `?f.level=Beginner,Advanced`. Any other `f.*` key is a 400, like a sort on a column that isn't `Sortable`.
 - The engine already does: paging, sorting, filtering in SQL, 404 for other tenants' rows, 400 for a missing,
@@ -113,6 +128,16 @@ public class CategoryEvents(ICrudReader<CourseModel> courses) : CrudPageEvents<C
 ```
 
 - Other hooks: `OnCreatingAsync` / `OnUpdatingAsync` (change `e.Model`; `e.Original` on update), `OnListingAsync`.
+- A rule between two fields goes in `OnValidatingAsync` (add the error to the field that is wrong), for example a
+  price that is required when the course is paid and not allowed when it is free:
+
+  ```csharp
+  if (e.Model.Access == Access.Paid && e.Model.Price is null) e.AddError("price", "A paid course needs a price.");
+  if (e.Model.Access == Access.Free && e.Model.Price is not null) e.AddError("price", "A free course has no price.");
+  ```
+- A rule that needs another page's rows (a course can't be published without a lesson) injects that page's
+  `ICrudReader<T>` and filters on a `[Parent]` or `[Search]` property, as in the delete example above. Put it in
+  `OnUpdatingAsync` and compare `e.Model` with `e.Original` when only a change should trigger it.
 - `ICrudReader<T>` reads as the caller (tenant and rules apply). `FindAsync(id)` returns null for a row the caller
   can't see: leave that case to the engine's lookup check. `ListAsync` filters like the API: `[Search]` fields only.
 - Error field names are camelCase JSON names. Messages are English translation keys; values go in as arguments
@@ -132,13 +157,37 @@ Escape `&` as `&amp;`. The engine already translates its own messages and valida
 
 ## 5. Tests
 
-Follow the existing tests' style and factory (the project's `AppFactory` / tenant clients). Per page, keep it short:
+Projects from the clean architecture, DDD and N-tier templates have `PageApi` (`tests/<App>.Tests/PageApi.cs`): one page's API as one signed-in client. Use
+it and don't write your own `HttpClient` helpers; you don't need to open the file. A project without it follows its existing tests' style instead:
+
+```csharp
+public class CourseTests(AppFactory factory) : IClassFixture<AppFactory>
+{
+    private readonly PageApi _courses = factory.Page("courses");        // tenant projects: factory.Page("courses", tenantId: 2)
+
+    [Fact]
+    public async Task Courses_round_trip_and_rules()
+    {
+        var id = await _courses.CreateAsync(new { title = "Web", access = 1 });          // 201, returns the id
+        var rows = await _courses.ListAsync("f.title=web&sort=title:asc");               // the items
+        await _courses.UpdateAsync(id, new { id, title = "Web 2", access = 1 });         // 200
+        await _courses.ExpectInvalidAsync(new { title = "" }, "title");                  // 400 naming a camelCase field
+        await _courses.ExpectAsync(HttpStatusCode.Conflict, HttpMethod.Delete, id);      // any status: (status, method, id, body, query)
+        await _courses.DeleteAsync(id);                                                  // 2xx; GetAsync(id) is 200 and returns the row
+    }
+
+    [Fact]
+    public Task Courses_are_isolated() =>                                                // tenant pages, once each
+        PageApi.AssertIsolatedAsync(factory.Page("courses", 1), factory.Page("courses", 2), new { title = "Secret", access = 1 });
+}
+```
+
+Per page, keep it short:
 
 - create → get → list (one filter, one sort) → update → delete;
 - a missing required field → 400 naming it; a duplicate `[Unique]` → 400;
 - each rule: one test that breaks it (400 or 409) and, where useful, one that passes;
-- tenant pages: another tenant gets 404 on get, update and delete and doesn't see the row in lists (the template's
-  `TenancyTests` has a helper for this; call it for every tenant page).
+- tenant pages: the `AssertIsolatedAsync` line above for every page, and a lookup to another tenant's row is a 400.
 
 ## 6. Prove it, once
 

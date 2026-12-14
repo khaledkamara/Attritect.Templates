@@ -26,6 +26,17 @@ public sealed class AppFactory : WebApplicationFactory<Program>
         });
     }
 
+    /// <summary>One page's API, for short tests (see <see cref="PageApi"/>).</summary>
+    public PageApi Page(string page) =>
+#if (tenancy)
+        new(CreateTenantClient(1), page);
+
+    /// <summary>One page's API as a user of the given tenant.</summary>
+    public PageApi Page(string page, int tenantId) => new(CreateTenantClient(tenantId), page);
+#else
+        new(CreateClient(), page);
+#endif
+
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();

@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace AttritectApp.Tests;
 
-/// <summary>The sample pages, end to end over HTTP.</summary>
+/// <summary>The sample pages, end to end over HTTP. <see cref="PageApi"/> keeps each test to a few lines.</summary>
 public class CatalogTests(AppFactory factory) : IClassFixture<AppFactory>
 {
 #if (tenancy)
@@ -13,67 +13,41 @@ public class CatalogTests(AppFactory factory) : IClassFixture<AppFactory>
     private readonly HttpClient _client = factory.CreateClient();
 #endif
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
-    private async Task<int> CreateCategoryAsync(string name)
-    {
-        using var response = await _client.PostAsJsonAsync("/api/crud/categories", new { name }, Ct);
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt32();
-    }
+    private readonly PageApi _categories = factory.Page("categories");
+    private readonly PageApi _products = factory.Page("products");
 
     [Fact]
     public async Task Products_round_trip_with_a_category_lookup_and_search()
     {
-        var categoryId = await CreateCategoryAsync("Tools");
+        var categoryId = await _categories.CreateAsync(new { name = "Tools" });
+        var id = await _products.CreateAsync(new { name = "Hammer", categoryId, price = 12.5m, stock = 0 });
+        Assert.Equal(2, (await _products.GetAsync(id)).GetProperty("status").GetInt32());     // the initial value: Active
 
-        using var created = await _client.PostAsJsonAsync("/api/crud/products",
-            new { name = "Hammer", categoryId, price = 12.5m, stock = 0 }, Ct);
-        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var product = await created.Content.ReadFromJsonAsync<JsonElement>(Ct);
-        var id = product.GetProperty("id").GetInt32();
-        Assert.Equal(2, product.GetProperty("status").GetInt32());                    // the initial value: Active
+        var row = Assert.Single(await _products.ListAsync("f.name=ham&sort=name:asc"));
+        Assert.Equal("Tools", row.GetProperty("categoryName").GetString());                   // flattened from the category
 
-        var found = await _client.GetFromJsonAsync<JsonElement>("/api/crud/products?f.name=ham&sort=name:asc", Ct);
-        var row = Assert.Single(found.GetProperty("items").EnumerateArray());
-        Assert.Equal("Tools", row.GetProperty("categoryName").GetString());           // flattened from the category
-
-        using var updated = await _client.PutAsJsonAsync($"/api/crud/products/{id}",
-            new { id, name = "Hammer", categoryId, price = 14m, stock = 0, status = 2 }, Ct);
-        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
-
-        using var deleted = await _client.DeleteAsync($"/api/crud/products/{id}", Ct);
-        Assert.True(deleted.IsSuccessStatusCode);
-        using var gone = await _client.GetAsync($"/api/crud/products/{id}", Ct);
-        Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);                         // soft-deleted: hidden
+        await _products.UpdateAsync(id, new { id, name = "Hammer", categoryId, price = 14m, stock = 0, status = 2 });
+        await _products.DeleteAsync(id);
+        await _products.ExpectAsync(HttpStatusCode.NotFound, HttpMethod.Get, id);              // soft-deleted: hidden
     }
 
     [Fact]
     public async Task Validation_and_page_rules_answer_with_the_field()
     {
-        var categoryId = await CreateCategoryAsync("Garden");
+        var categoryId = await _categories.CreateAsync(new { name = "Garden" });
 
-        using var missing = await _client.PostAsJsonAsync("/api/crud/products", new { categoryId }, Ct);
-        Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);                    // Name is required
-        Assert.True((await missing.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("errors").TryGetProperty("name", out _));
-
-        using var discontinued = await _client.PostAsJsonAsync("/api/crud/products",
-            new { name = "Old rake", categoryId, price = 5m, stock = 3, status = 3 }, Ct);
-        Assert.Equal(HttpStatusCode.BadRequest, discontinued.StatusCode);               // ProductEvents rule
-        Assert.True((await discontinued.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("errors").TryGetProperty("stock", out _));
-
-        using var badCategory = await _client.PostAsJsonAsync("/api/crud/products", new { name = "Shovel", categoryId = 999_999 }, Ct);
-        Assert.Equal(HttpStatusCode.BadRequest, badCategory.StatusCode);                // lookups are checked on save
+        await _products.ExpectInvalidAsync(new { categoryId }, "name");                                           // Name is required
+        await _products.ExpectInvalidAsync(new { name = "Old rake", categoryId, price = 5m, stock = 3, status = 3 }, "stock");   // ProductEvents rule
+        await _products.ExpectAsync(HttpStatusCode.BadRequest, HttpMethod.Post, body: new { name = "Shovel", categoryId = 999_999 });   // lookups are checked on save
     }
 
     [Fact]
     public async Task A_product_with_stock_cannot_be_deleted()
     {
-        var categoryId = await CreateCategoryAsync("Paint");
-        using var created = await _client.PostAsJsonAsync("/api/crud/products", new { name = "Blue paint", categoryId, price = 9m, stock = 4 }, Ct);
-        var id = (await created.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetInt32();
+        var categoryId = await _categories.CreateAsync(new { name = "Paint" });
+        var id = await _products.CreateAsync(new { name = "Blue paint", categoryId, price = 9m, stock = 4 });
 
-        using var deleted = await _client.DeleteAsync($"/api/crud/products/{id}", Ct);
-        Assert.Equal(HttpStatusCode.Conflict, deleted.StatusCode);                       // ProductEvents.OnDeletingAsync
+        await _products.ExpectAsync(HttpStatusCode.Conflict, HttpMethod.Delete, id);               // ProductEvents.OnDeletingAsync
     }
 
     [Fact]
