@@ -26,6 +26,7 @@ if (-not (Test-Path (Join-Path $kit 'AGENTS.md'))) { throw "AI kit not found in 
 $kitAgents = Get-Content (Join-Path $kit 'AGENTS.md') -Raw
 $start = $kitAgents.IndexOf('## This project')
 $end = $kitAgents.IndexOf('## How Attritect works')
+if ($end -lt 0) { $end = $kitAgents.Length }   # since kit 0.3.7 the .NET guide is .attritect/dotnet.md and "This project" is the last section
 if ($start -lt 0 -or $end -lt $start) { throw 'The kit AGENTS.md has no "This project" section.' }
 
 foreach ($template in Get-ChildItem (Join-Path $root 'content') -Directory) {
